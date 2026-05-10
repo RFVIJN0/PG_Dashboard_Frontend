@@ -20,7 +20,7 @@ const { width, height } = defineProps({
     :height="height"
   >
     <path
-      fill="transparent"
+      fill="rgba(255,255,255,0.05)"
       d="
         M 5 20 L 5 10 L 12 3  L 60 3 L 68 10
         L 580 10 L 595 25
@@ -28,21 +28,24 @@ const { width, height } = defineProps({
         L 5 290 L 5 20
       "
       stroke="#6586ec"
+      vector-effect="non-scaling-stroke"
     ></path>
     <path
-      fill="transparent"
+      fill="rgba(255,255,255,0.05)"
       stroke-width="3"
       stroke-linecap="round"
       stroke-dasharray="10, 5"
       d="M 16 9 L 61 9"
       stroke="#6586ec"
+      vector-effect="non-scaling-stroke"
     ></path>
     <path
       fill="transparent"
       d="M 5 20 L 5 10 L 12 3  L 60 3 L 68 10"
       stroke="#2cf7fe"
+      vector-effect="non-scaling-stroke"
     ></path>
-    <path fill="transparent" d="M 595 280 L 595 305 L 570 305" stroke="#2cf7fe"></path>
+    <path fill="transparent" d="M 595 280 L 595 305 L 570 305" stroke="#2cf7fe" vector-effect="non-scaling-stroke"></path>
   </svg>
 </template>
 
