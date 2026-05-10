@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
-import axios, {AxiosError} from "axios";
+import axios, { AxiosError } from "axios";
 import FullScreen from "./Assets/icons/FullScreen.vue";
 import UnFullScreen from "./Assets/icons/UnFullScreen.vue";
 import Block0 from "./Assets/blocks/Block0.vue";
@@ -15,7 +15,7 @@ import type {
   FPCasesStats,
   TransactionDetails,
   Case,
-} from "./typing/typing";   // 根据实际路径调整
+} from "./typing/typing"; // 根据实际路径调整
 
 // API 基础配置
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
@@ -63,7 +63,6 @@ const toggleFullscreen = async () => {
 const handleFullscreenChange = () => {
   isFullscreen.value = !!document.fullscreenElement;
 };
-
 
 const fetchApi = async <T>(url: string, errorMsg: string): Promise<T | null> => {
   try {
@@ -126,17 +125,31 @@ const fetchTransactionDetail = async (txHash: string) => {
   transactionDetail.value = data;
 };
 
+// 在 onMounted 中添加键盘事件监听
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === "F11") {
+    e.preventDefault(); // 阻止浏览器默认全屏
+    toggleFullscreen(); // 使用自定义全屏 API
+  }
+};
+
 onMounted(() => {
   document.addEventListener("fullscreenchange", handleFullscreenChange);
-  
+  window.addEventListener("keydown", handleKeydown); // 新增
+
   // 并行加载所有非详情接口
   Promise.all([
     fetchOverview(),
     fetchMonthly(),
     fetchEfficiency(),
-    fetchTransactions(1, 10),   // 只拿前10条预览
+    fetchTransactions(1, 10), // 只拿前10条预览
     fetchFPCases(),
-  ]).catch(err => console.error("初始数据加载失败:", err));
+  ]).catch((err) => console.error("初始数据加载失败:", err));
+});
+
+onUnmounted(() => {
+  document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  window.removeEventListener("keydown", handleKeydown); // 清理
 });
 </script>
 
@@ -167,12 +180,15 @@ onMounted(() => {
           <Block0 style="height: 30%">
             <div class="chart-placeholder">
               <div v-if="loading.overview">加载中...</div>
-              <div v-else>总交易量: {{ overviewData?.total_transactions ?? '--' }}</div>
+              <div v-else>总交易量: {{ overviewData?.total_transactions ?? "--" }}</div>
             </div>
           </Block0>
           <Block0 style="height: 40%">
             <div class="chart-placeholder">
-              <PieChart :data="overviewData?.risk_level_breakdown" :loading="loading.overview" />
+              <PieChart
+                :data="overviewData?.risk_level_breakdown"
+                :loading="loading.overview"
+              />
             </div>
           </Block0>
           <Block0 style="height: 30%">
@@ -273,7 +289,7 @@ header .titlename {
   display: flex;
   justify-content: flex-start;
   align-items: flex-end;
-} 
+}
 
 .round-edged {
   color: #cdfcff;
@@ -351,7 +367,8 @@ header .titlename {
   min-height: 0; /* 关键：允许 flex 子项收缩 */
 }
 
-#LeftCol, #RightCol {
+#LeftCol,
+#RightCol {
   flex: 2;
 }
 #MiddCol {
@@ -376,7 +393,7 @@ header .titlename {
   top: 70px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255,0,0,0.8);
+  background: rgba(255, 0, 0, 0.8);
   color: white;
   padding: 8px 16px;
   border-radius: 8px;

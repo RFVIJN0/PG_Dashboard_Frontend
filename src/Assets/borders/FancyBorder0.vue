@@ -11,9 +11,8 @@ const { width, height, isHover } = defineProps({
   isHover: {
     type: Boolean,
     default: false,
-  }
+  },
 });
-
 </script>
 
 <template>
@@ -25,14 +24,14 @@ const { width, height, isHover } = defineProps({
     :height="height"
   >
     <path
-      :fill="`rgba(255,255,255,${isHover? 0.1 : 0.05})`"
+      :fill="`rgba(255,255,255,${isHover ? 0.1 : 0.05})`"
       d="
         M 5 20 L 5 10 L 12 3  L 60 3 L 68 10
         L 580 10 L 595 25
         L 595 305 L 20 305
         L 5 290 L 5 20
       "
-      stroke="#6586ec"
+      :stroke="isHover ? '#2cf7fe' : '#6586ec'"
       vector-effect="non-scaling-stroke"
     ></path>
     <path
@@ -50,7 +49,12 @@ const { width, height, isHover } = defineProps({
       stroke="#2cf7fe"
       vector-effect="non-scaling-stroke"
     ></path>
-    <path fill="transparent" d="M 595 280 L 595 305 L 570 305" stroke="#2cf7fe" vector-effect="non-scaling-stroke"></path>
+    <path
+      fill="transparent"
+      d="M 595 280 L 595 305 L 570 305"
+      stroke="#2cf7fe"
+      vector-effect="non-scaling-stroke"
+    ></path>
   </svg>
 </template>
 

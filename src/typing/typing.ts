@@ -169,25 +169,3 @@ export interface FPCasesStats {
     total: number;
 }
 
-
-// *************************
-// BarChartData
-// *************************
-
-export interface BarChartDataset {
-    data: number[];
-    backgroundColor: string[];
-    borderWidth: number;
-    borderColor: string;
-    hoverOffset: number;
-}
-
-export type RiskColormap = {
-    [label in TransactionLabel]: string;
-}
-
-export interface BarChartData {
-    labels: string[];
-    datasets: BarChartDataset[]
-}
-
