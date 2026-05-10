@@ -1,10 +1,20 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import FancyBorder0 from "../borders/FancyBorder0.vue";
+
+const isHover = ref(false);
+const handleMouseEnter = () => {
+  isHover.value = true; 
+};
+const handleMouseLeave = () => {
+  isHover.value = false;
+};
+
 </script>
 
 <template>
-  <div class="block">
-    <FancyBorder0 class="border" width="100%" height="100%" />
+  <div class="block" @mouseover="handleMouseEnter" @mouseout="handleMouseLeave">
+    <FancyBorder0 class="border" width="100%" height="100%" :is-hover="isHover" />
     <div class="contain">
       <slot></slot>
     </div>

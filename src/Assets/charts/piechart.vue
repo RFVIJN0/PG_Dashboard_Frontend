@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from "vue";
+import { ref, onMounted, onUnmounted, watch, nextTick } from "vue";
 import * as echarts from "echarts";
-import type { RiskLevels, TransactionLabel } from "../../typing/typing"; // 根据实际路径调整
+import type { RiskLevels, TransactionLabel } from "../../typing/typing";
 
 const props = defineProps<{
   data?: RiskLevels | null;
@@ -10,15 +10,15 @@ const props = defineProps<{
 
 const chartRef = ref<HTMLElement | null>(null);
 let chartInstance: echarts.ECharts | null = null;
+let resizeObserver: ResizeObserver | null = null;
+let retryTimer: number | null = null;
 
-// 风险等级颜色映射
 const colorMap: Record<TransactionLabel, string> = {
-  LEGITIMATE: "#2ecc71",   // 绿色
-  SUSPICIOUS: "#f39c12",   // 橙色
-  CRITICAL: "#e74c3c",     // 红色
+  LEGITIMATE: "#2ecc71",
+  SUSPICIOUS: "#f39c12",
+  CRITICAL: "#e74c3c",
 };
 
-// 生成图表配置
 const getChartOption = (data: RiskLevels) => {
   const labels: TransactionLabel[] = ["LEGITIMATE", "SUSPICIOUS", "CRITICAL"];
   const seriesData = labels
@@ -56,61 +56,104 @@ const getChartOption = (data: RiskLevels) => {
           color: "#fff",
           fontSize: 12,
         },
-        emphasis: {
-          scale: true,
-          scaleSize: 10,
-        },
+        emphasis: { scale: true, scaleSize: 10 },
         avoidLabelOverlap: false,
       },
     ],
-    graphic: seriesData.length === 0 ? [
-      {
-        type: "text",
-        left: "center",
-        top: "center",
-        style: {
-          text: "暂无数据",
-          fill: "#aaa",
-          fontSize: 14,
-        },
-      },
-    ] : [],
+    graphic: seriesData.length === 0
+      ? [
+          {
+            type: "text",
+            left: "center",
+            top: "center",
+            style: { text: "暂无数据", fill: "#aaa", fontSize: 14 },
+          },
+        ]
+      : [],
   };
 };
 
-// 渲染图表
-const renderChart = () => {
+// 确保容器尺寸>0后再初始化
+const initChartWhenReady = () => {
   if (!chartRef.value) return;
-  if (!props.data || Object.values(props.data).every(v => !v)) {
-    // 无数据时显示空白或提示，不清除实例
-    if (chartInstance) {
-      chartInstance.setOption(getChartOption({}), true);
+  const el = chartRef.value;
+  const width = el.clientWidth;
+  const height = el.clientHeight;
+  if (width > 0 && height > 0) {
+    if (retryTimer) clearTimeout(retryTimer);
+    if (!chartInstance) {
+      chartInstance = echarts.init(el);
     }
-    return;
+    chartInstance.resize();
+    if (props.data && Object.values(props.data).some(v => v)) {
+      chartInstance.setOption(getChartOption(props.data), true);
+    }
+  } else {
+    // 50ms后重试
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = window.setTimeout(() => initChartWhenReady(), 50);
   }
+};
+
+const renderChart = () => {
   if (!chartInstance) {
-    chartInstance = echarts.init(chartRef.value);
+    initChartWhenReady();
+  } else {
+    if (props.data && Object.values(props.data).some(v => v)) {
+      chartInstance.setOption(getChartOption(props.data), true);
+    }
+    chartInstance.resize();
   }
-  chartInstance.setOption(getChartOption(props.data), true);
 };
 
-// 监听窗口大小变化
 const handleResize = () => {
-  chartInstance?.resize();
+  if (chartInstance) {
+    chartInstance.resize();
+  } else {
+    initChartWhenReady();
+  }
 };
 
-// 监听数据变化
-watch(() => props.data, () => {
-  renderChart();
-}, { deep: true, immediate: true });
+watch(
+  () => props.data,
+  () => {
+    nextTick(() => {
+      if (chartInstance) {
+        if (props.data && Object.values(props.data).some(v => v)) {
+          chartInstance.setOption(getChartOption(props.data), true);
+        } else {
+          chartInstance.setOption(getChartOption({}), true);
+        }
+      } else {
+        initChartWhenReady();
+      }
+    });
+  },
+  { deep: true, immediate: false }
+);
 
 onMounted(() => {
-  renderChart();
-  window.addEventListener("resize", handleResize);
+  nextTick(() => {
+    initChartWhenReady();
+    if (chartRef.value && window.ResizeObserver) {
+      resizeObserver = new ResizeObserver(() => {
+        handleResize();
+      });
+      resizeObserver.observe(chartRef.value);
+    } else {
+      window.addEventListener("resize", handleResize);
+    }
+  });
 });
 
 onUnmounted(() => {
-  window.removeEventListener("resize", handleResize);
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  } else {
+    window.removeEventListener("resize", handleResize);
+  }
+  if (retryTimer) clearTimeout(retryTimer);
   chartInstance?.dispose();
 });
 </script>
@@ -127,17 +170,21 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   position: relative;
+  display: flex;
+  flex-direction: column;
 }
-
 .chart {
+  flex: 1;
+  min-height: 0;
   width: 100%;
   height: 100%;
+  /* 添加最小尺寸防止获取到的宽高为0 */
+  min-width: 100px;
+  min-height: 100px;
 }
-
 .chart.hidden {
   display: none;
 }
-
 .loading-placeholder {
   width: 100%;
   height: 100%;

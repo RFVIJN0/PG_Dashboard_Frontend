@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { width, height } = defineProps({
+const { width, height, isHover } = defineProps({
   width: {
     type: String,
     default: "100%",
@@ -8,7 +8,12 @@ const { width, height } = defineProps({
     type: String,
     default: "30%",
   },
+  isHover: {
+    type: Boolean,
+    default: false,
+  }
 });
+
 </script>
 
 <template>
@@ -20,7 +25,7 @@ const { width, height } = defineProps({
     :height="height"
   >
     <path
-      fill="rgba(255,255,255,0.05)"
+      :fill="`rgba(255,255,255,${isHover? 0.1 : 0.05})`"
       d="
         M 5 20 L 5 10 L 12 3  L 60 3 L 68 10
         L 580 10 L 595 25
@@ -31,7 +36,7 @@ const { width, height } = defineProps({
       vector-effect="non-scaling-stroke"
     ></path>
     <path
-      fill="rgba(255,255,255,0.05)"
+      fill="transparent"
       stroke-width="3"
       stroke-linecap="round"
       stroke-dasharray="10, 5"
