@@ -6,6 +6,7 @@ import UnFullScreen from "./Assets/icons/UnFullScreen.vue";
 import Block0 from "./Assets/blocks/Block0.vue";
 
 import PieChart from "./Assets/charts/piechart.vue";
+import EfficiencyTable from "./Assets/charts/EfficiencyTable.vue";
 
 import type {
   OverviewData,
@@ -212,7 +213,12 @@ onUnmounted(() => {
         <!-- 右列 -->
         <div class="col" id="RightCol">
           <Block0 style="height: 30%">
-            <div class="chart-placeholder">模型对比</div>
+            <div class="chart-placeholder">
+              <div class="block_title">模型对比</div>
+              <div class="block_content">
+                <EfficiencyTable :stats="efficiencyData" />
+              </div>
+            </div>
           </Block0>
           <Block0 style="height: 40%">
             <div class="chart-placeholder">实时交易流</div>
