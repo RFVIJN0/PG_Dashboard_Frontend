@@ -185,10 +185,13 @@ onUnmounted(() => {
           </Block0>
           <Block0 style="height: 40%">
             <div class="chart-placeholder">
-              <PieChart
-                :data="overviewData?.risk_level_breakdown"
-                :loading="loading.overview"
-              />
+              <div v-if="!loading.overview" class="block_title">风险等级分布</div>
+              <div class="block_content">
+                <PieChart
+                  :data="overviewData?.risk_level_breakdown"
+                  :loading="loading.overview"
+                />
+              </div>
             </div>
           </Block0>
           <Block0 style="height: 30%">
@@ -381,11 +384,21 @@ header .titlename {
   font-size: 14px;
   padding: 12px;
   height: 100%;
-  display: flex;
+  /* display: flex; */
   align-items: center;
   justify-content: center;
   /* background: rgba(255,255,255,0.05); */
   border-radius: 8px;
+}
+
+.block_title {
+  width: 100%;
+  height: 15%;
+}
+
+.block_content {
+  width: 100%;
+  height: 85%;
 }
 
 .error-toast {
