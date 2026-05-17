@@ -8,6 +8,7 @@ import Block0 from "./Assets/blocks/Block0.vue";
 import PieChart from "./Assets/charts/piechart.vue";
 import EfficiencyTable from "./Assets/charts/EfficiencyTable.vue";
 import MonthlyTrendChart from "./Assets/charts/MonthlyTrendChart.vue";
+import OverviewCard from "./Assets/charts/OverviewCard.vue";
 
 import type {
   OverviewData,
@@ -181,8 +182,7 @@ onUnmounted(() => {
         <div class="col" id="LeftCol">
           <Block0 style="height: 30%">
             <div class="chart-placeholder">
-              <div v-if="loading.overview">加载中...</div>
-              <div v-else>总交易量: {{ overviewData?.total_transactions ?? "--" }}</div>
+              <OverviewCard :data="overviewData" :loading="loading.overview" />
             </div>
           </Block0>
           <Block0 style="height: 40%">
