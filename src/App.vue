@@ -7,6 +7,7 @@ import Block0 from "./Assets/blocks/Block0.vue";
 
 import PieChart from "./Assets/charts/piechart.vue";
 import EfficiencyTable from "./Assets/charts/EfficiencyTable.vue";
+import MonthlyTrendChart from "./Assets/charts/MonthlyTrendChart.vue";
 
 import type {
   OverviewData,
@@ -206,7 +207,12 @@ onUnmounted(() => {
             <div class="chart-placeholder">总表</div>
           </Block0>
           <Block0 style="height: 35%">
-            <div class="chart-placeholder">月度趋势（柱状图）</div>
+            <div class="chart-placeholder">
+              <div class="block_title">许可交易月度趋势</div>
+              <div class="block_content">
+                <MonthlyTrendChart :stats="monthlyData" :loading="loading.monthly" />
+              </div>
+            </div>
           </Block0>
         </div>
 
