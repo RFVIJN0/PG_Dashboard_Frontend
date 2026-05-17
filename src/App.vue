@@ -9,6 +9,7 @@ import PieChart from "./Assets/charts/piechart.vue";
 import EfficiencyTable from "./Assets/charts/EfficiencyTable.vue";
 import MonthlyTrendChart from "./Assets/charts/MonthlyTrendChart.vue";
 import OverviewCard from "./Assets/charts/OverviewCard.vue";
+import FPCasesTable from "./Assets/charts/FPCasesTable.vue";
 
 import type {
   OverviewData,
@@ -230,7 +231,12 @@ onUnmounted(() => {
             <div class="chart-placeholder">实时交易流</div>
           </Block0>
           <Block0 style="height: 30%">
-            <div class="chart-placeholder">FP Cases</div>
+            <div class="chart-placeholder">
+              <div class="block_title">误报案例列表</div>
+              <div class="block_content">
+                <FPCasesTable :stats="fpCasesData" />
+              </div>
+            </div>
           </Block0>
         </div>
       </div>
