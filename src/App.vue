@@ -203,10 +203,10 @@ onUnmounted(() => {
         <!-- 中列 -->
         <div class="col" id="MiddCol">
           <Block0 style="height: 65%">
-            <div class="chart-placeholder">月度趋势（柱状图）</div>
+            <div class="chart-placeholder">总表</div>
           </Block0>
           <Block0 style="height: 35%">
-            <div class="chart-placeholder">FP Cases 列表</div>
+            <div class="chart-placeholder">月度趋势（柱状图）</div>
           </Block0>
         </div>
 
@@ -224,7 +224,7 @@ onUnmounted(() => {
             <div class="chart-placeholder">实时交易流</div>
           </Block0>
           <Block0 style="height: 30%">
-            <div class="chart-placeholder">其他指标</div>
+            <div class="chart-placeholder">FP Cases</div>
           </Block0>
         </div>
       </div>
